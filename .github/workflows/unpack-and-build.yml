@@ -6,6 +6,7 @@ on:
     paths:
       - 'SoukScoutAndroid-build-ready.zip'
       - '.github/workflows/unpack-and-build.yml'
+      - 'app/build.gradle'
   workflow_dispatch:
 
 permissions:
@@ -31,22 +32,27 @@ jobs:
           test -f SoukScoutAndroid-build-ready.zip
           mkdir -p /tmp/soukscout-project
           unzip -q SoukScoutAndroid-build-ready.zip -d /tmp/soukscout-project
-          test -d /tmp/soukscout-project/SoukScoutAndroid-build
+          PROJECT=/tmp/soukscout-project/SoukScoutAndroid-build
+          test -d "$PROJECT"
+
+          # Replace the unpublished GeckoView nightly coordinate with a published stable release.
+          sed -i 's/164.0.20261219085230/162.0.20261214154921/g' "$PROJECT/app/build.gradle"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin "$GITHUB_REF_NAME"
           git rebase "origin/$GITHUB_REF_NAME"
 
-          cp -a /tmp/soukscout-project/SoukScoutAndroid-build/. .
+          cp -a "$PROJECT"/. .
           git add app build.gradle gradle.properties settings.gradle
           if ! git diff --cached --quiet; then
-            git commit -m "Add extracted SoukScout Android project"
+            git commit -m "Fix GeckoView dependency and extract Android project"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
           test -f app/build.gradle
           test -f app/src/main/assets/extensions/soukscout/manifest.json
+          grep -q '162.0.20261214154921' app/build.gradle
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -59,9 +65,6 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          # sdkmanager exits successfully after accepting licences; the yes
-          # producer may receive SIGPIPE when sdkmanager closes stdin early.
-          # Ignore only that producer-side pipe status, not sdkmanager errors.
           set +o pipefail
           yes | sdkmanager --licenses
           set -o pipefail
