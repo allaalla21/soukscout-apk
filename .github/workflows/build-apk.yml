@@ -24,6 +24,13 @@ jobs:
           manifest_path = root / 'manifest.json'
           manifest = json.loads(manifest_path.read_text())
           manifest['permissions'] = [p for p in manifest.get('permissions', []) if p != 'downloads']
+          # The upstream package uses __MSG_*__ manifest placeholders but ships no _locales/en/messages.json.
+          # Gecko rejects that package as an invalid WebExtension. Replace placeholders with literal strings.
+          manifest['name'] = 'SoukScout'
+          manifest['short_name'] = 'SoukScout'
+          manifest['description'] = 'Research and analyse ads across Meta and TikTok.'
+          manifest.pop('default_locale', None)
+          manifest.get('action', {}).pop('default_title', None)
           manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
           bg_path = root / 'background.js'
           bg = bg_path.read_text()
