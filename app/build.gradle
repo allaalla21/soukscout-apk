@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'com.soukscout.android'
-    compileSdk 37
+    compileSdk 35
     defaultConfig {
         applicationId 'com.soukscout.android'
         minSdk 26
@@ -17,7 +17,7 @@ android {
 }
 
 dependencies {
-    implementation 'org.mozilla.geckoview:geckoview:162.0.20261214154921'
+    implementation 'org.mozilla.geckoview:geckoview:141.0.20250806102122'
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'com.google.android.material:material:1.13.0'
 }
