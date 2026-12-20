@@ -19,6 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       - name: Extract Android project into repository root
         shell: bash
@@ -31,10 +32,12 @@ jobs:
           cp -a /tmp/soukscout-project/SoukScoutAndroid-build/. .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Add extracted SoukScout Android project"
-            git push
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
       - name: Set up JDK 17
