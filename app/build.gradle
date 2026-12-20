@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'com.soukscout.android'
-    compileSdk 35
+    compileSdk 37
     defaultConfig {
         applicationId 'com.soukscout.android'
         minSdk 26
