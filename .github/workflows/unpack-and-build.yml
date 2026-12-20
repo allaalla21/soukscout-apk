@@ -7,6 +7,7 @@ on:
       - 'SoukScoutAndroid-build-ready.zip'
       - '.github/workflows/unpack-and-build.yml'
       - 'app/build.gradle'
+      - 'build.gradle'
   workflow_dispatch:
 
 permissions:
@@ -35,8 +36,10 @@ jobs:
           PROJECT=/tmp/soukscout-project/SoukScoutAndroid-build
           test -d "$PROJECT"
 
-          # Replace the unpublished GeckoView nightly coordinate with a published stable release.
+          # Align the project with GeckoView 162's Android API and AGP requirements.
           sed -i 's/164.0.20261219085230/162.0.20261214154921/g' "$PROJECT/app/build.gradle"
+          sed -i 's/compileSdk 35/compileSdk 37/g' "$PROJECT/app/build.gradle"
+          sed -i "s/com.android.application' version '8.9.1/com.android.application' version '9.1.0/g" "$PROJECT/build.gradle"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -46,13 +49,14 @@ jobs:
           cp -a "$PROJECT"/. .
           git add app build.gradle gradle.properties settings.gradle
           if ! git diff --cached --quiet; then
-            git commit -m "Fix GeckoView dependency and extract Android project"
+            git commit -m "Align Android build with GeckoView API requirements"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
-          test -f app/build.gradle
-          test -f app/src/main/assets/extensions/soukscout/manifest.json
+          grep -q 'compileSdk 37' app/build.gradle
+          grep -q "version '9.1.0'" build.gradle
           grep -q '162.0.20261214154921' app/build.gradle
+          test -f app/src/main/assets/extensions/soukscout/manifest.json
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -68,12 +72,12 @@ jobs:
           set +o pipefail
           yes | sdkmanager --licenses
           set -o pipefail
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '9.3.1'
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
