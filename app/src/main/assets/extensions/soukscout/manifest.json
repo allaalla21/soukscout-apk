@@ -1,0 +1,111 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "SoukScout",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "__MSG_extShortName__",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://www.facebook.com/ads/library*",
+    "https://library.tiktok.com/*",
+    "https://ads.tiktok.com/business/creativecenter/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.facebook.com/ads/library*"
+      ],
+      "js": [
+        "content/hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.facebook.com/ads/library*"
+      ],
+      "js": [
+        "lib/core.js",
+        "lib/defaults.js",
+        "lib/i18n.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://library.tiktok.com/*",
+        "https://ads.tiktok.com/business/creativecenter/*"
+      ],
+      "js": [
+        "content/tiktok-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://library.tiktok.com/*",
+        "https://ads.tiktok.com/business/creativecenter/*"
+      ],
+      "js": [
+        "lib/core.js",
+        "lib/extras.js",
+        "lib/i18n.js",
+        "content/tiktok.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "dashboard/dashboard.html#settings",
+    "open_in_tab": true
+  },
+  "default_locale": "en",
+  "background": {
+    "scripts": [
+      "lib/core.js",
+      "lib/extras.js",
+      "lib/defaults.js",
+      "lib/prompts.js",
+      "lib/i18n.js",
+      "background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "soukscout@local.extension",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

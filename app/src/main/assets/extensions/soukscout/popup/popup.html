@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="stylesheet" href="../ui/style.css">
+<style>body{width:300px;padding:12px}h1{font-size:16px;margin:0 0 6px}.kpis{grid-template-columns:1fr 1fr}.col{display:flex;flex-direction:column;gap:6px;margin-top:10px}</style></head>
+<body>
+  <div class="row"><img src="../icons/icon32.png" width="24" height="24" alt=""><h1>SoukScout</h1></div>
+  <div class="kpis"><div class="kpi"><span>Ads</span><b id="n">0</b></div><div class="kpi"><span>Saved</span><b id="s">0</b></div></div>
+  <div class="muted" id="bridge" style="margin-top:8px"></div>
+  <div class="col">
+    <button class="b p" id="open-lib">Open Ad Library (my country)</button>
+    <button class="b" id="toggle">Show / hide panel on this page</button>
+    <button class="b" id="dash">Open dashboard</button>
+  </div>
+  <script src="../lib/core.js"></script>
+  <script src="../lib/i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

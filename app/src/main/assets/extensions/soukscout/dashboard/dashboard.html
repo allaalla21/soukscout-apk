@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; media-src 'self' https:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>SoukScout dashboard</title>
+  <link rel="stylesheet" href="../ui/style.css">
+  <link rel="icon" href="../icons/icon32.png">
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><img src="../icons/icon48.png" alt="" width="32" height="32"><span>SoukScout<small id="brand-sub">Product research</small></span></div>
+      <nav id="tabs"></nav>
+      <div class="side-foot">
+        <div class="status-line" id="side-status"></div>
+        <div class="row"><button id="lang-btn" title="Language">ع</button><button id="theme-btn" title="Dark mode">◐</button></div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <h1 id="page-title"></h1>
+        <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="gsearch" placeholder="Search your ads… (press /)" autocomplete="off"></div>
+        <span class="spacer"></span>
+        <span id="totals"></span>
+        <button class="b ghost bell" id="bell" title="Tracking &amp; alerts"></button>
+        <button class="b p" id="open-lib"><svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v7H3V3h7"/></svg><span>Ad Library</span></button>
+      </header>
+      <main id="view"></main>
+    </div>
+  </div>
+  <div class="drawer-bg" id="drawer-bg"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true"></aside>
+  <div id="toasts"></div>
+  <script src="../lib/core.js"></script>
+  <script src="../lib/extras.js"></script>
+  <script src="../lib/defaults.js"></script>
+  <script src="../lib/prompts.js"></script>
+  <script src="../lib/i18n.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
