@@ -59,7 +59,12 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          # sdkmanager exits successfully after accepting licences; the yes
+          # producer may receive SIGPIPE when sdkmanager closes stdin early.
+          # Ignore only that producer-side pipe status, not sdkmanager errors.
+          set +o pipefail
           yes | sdkmanager --licenses
+          set -o pipefail
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
