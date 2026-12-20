@@ -36,9 +36,11 @@ jobs:
           PROJECT=/tmp/soukscout-project/SoukScoutAndroid-build
           test -d "$PROJECT"
 
-          sed -i 's/164.0.20261219085230/162.0.20261214154921/g' "$PROJECT/app/build.gradle"
-          sed -i 's/compileSdk 35/compileSdk 37/g' "$PROJECT/app/build.gradle"
-          sed -i "s/com.android.application' version '8.9.1/com.android.application' version '9.1.0/g" "$PROJECT/build.gradle"
+          # Use a published GeckoView release compatible with stable Android SDK 35.
+          sed -i 's/164.0.20261219085230/141.0.20250806102122/g' "$PROJECT/app/build.gradle"
+          sed -i 's/162.0.20261214154921/141.0.20250806102122/g' "$PROJECT/app/build.gradle"
+          sed -i 's/compileSdk 37/compileSdk 35/g' "$PROJECT/app/build.gradle"
+          sed -i "s/com.android.application' version '9.1.0/com.android.application' version '8.9.1/g" "$PROJECT/build.gradle"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,13 +50,13 @@ jobs:
           cp -a "$PROJECT"/. .
           git add app build.gradle gradle.properties settings.gradle
           if ! git diff --cached --quiet; then
-            git commit -m "Align Android build with GeckoView API requirements"
+            git commit -m "Use stable Android 35 toolchain and GeckoView 141"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
-          grep -q 'compileSdk 37' app/build.gradle
-          grep -q "version '9.1.0'" build.gradle
-          grep -q '162.0.20261214154921' app/build.gradle
+          grep -q 'compileSdk 35' app/build.gradle
+          grep -q "version '8.9.1'" build.gradle
+          grep -q '141.0.20250806102122' app/build.gradle
           test -f app/src/main/assets/extensions/soukscout/manifest.json
 
       - name: Set up JDK 17
@@ -71,13 +73,12 @@ jobs:
           set +o pipefail
           yes | sdkmanager --licenses
           set -o pipefail
-          # Android API 37 is a preview package in this SDK repository.
-          sdkmanager --channel=3 "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.3.1'
+          gradle-version: '8.11.1'
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
