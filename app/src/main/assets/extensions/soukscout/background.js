@@ -524,9 +524,17 @@ async function handle(msg, sender) {
       if (!isWebUrl(msg.url)) return { ok: false, error: 'bad url' };
       await api.tabs.create({ url: msg.url, active: msg.active !== false });
       return { ok: true };
-    case 'open:dashboard':
-      await api.tabs.create({ url: api.runtime.getURL('dashboard/dashboard.html' + (msg.hash ? '#' + msg.hash : '')) });
+    case 'open:dashboard': {
+      // GeckoView runs a single visible session; opening a new tab needs an
+      // onNewSession handler. Reuse the current tab so the dashboard is reachable.
+      const dashboardUrl = api.runtime.getURL('dashboard/dashboard.html' + (msg.hash ? '#' + msg.hash : ''));
+      const active = await api.tabs.query({ active: true, currentWindow: true });
+      if (!active || !active[0] || active[0].id == null || !api.tabs.update) {
+        throw new Error('Could not open the dashboard in this GeckoView session.');
+      }
+      await api.tabs.update(active[0].id, { url: dashboardUrl });
       return { ok: true };
+    }
     case 'download': {
       if (!/^https:\/\//.test(msg.url || '')) return { ok: false, error: 'bad url' };
       const filename = String(msg.filename || 'soukscout/creative').replace(/[^\w\u0600-\u06ff/.-]+/g, '_');
