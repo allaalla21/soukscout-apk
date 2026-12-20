@@ -21,8 +21,7 @@
   "permissions": [
     "storage",
     "unlimitedStorage",
-    "alarms",
-    "downloads"
+    "alarms"
   ],
   "host_permissions": [
     "https://www.facebook.com/ads/library*",
