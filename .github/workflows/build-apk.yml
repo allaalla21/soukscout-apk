@@ -18,6 +18,30 @@ jobs:
           cp -R extracted/SoukScoutAndroid-build/. .
           test -f app/build.gradle
           test -f app/src/main/assets/extensions/soukscout/manifest.json
+          sed -i 's/164.0.20261219085230/141.0.20250806102122/g' app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/soukscout/android/MainActivity.java")
+          s = p.read_text()
+          if "private boolean canGoBack" not in s:
+              s = s.replace("    private TextView status;\\n", "    private TextView status;\\n    private Button backButton, forwardButton;\\n    private boolean canGoBack = false, canGoForward = false;\\n")
+              s = s.replace('        Button back = button("‹"), forward = button("›"), reload = button("↻");', '        backButton = button("‹"); forwardButton = button("›"); Button back = backButton, forward = forwardButton, reload = button("↻");')
+              s = s.replace('        session = new GeckoSession(); session.setContentDelegate(new GeckoSession.ContentDelegate() {}); session.open(runtime); geckoView.setSession(session);', '''        session = new GeckoSession();
+          session.setContentDelegate(new GeckoSession.ContentDelegate() {});
+          session.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
+              @Override public void onCanGoBack(GeckoSession s, boolean value) {
+                  canGoBack = value;
+                  runOnUiThread(() -> backButton.setEnabled(value));
+              }
+              @Override public void onCanGoForward(GeckoSession s, boolean value) {
+                  canGoForward = value;
+                  runOnUiThread(() -> forwardButton.setEnabled(value));
+              }
+          });
+          session.open(runtime); geckoView.setSession(session);''')
+              s = s.replace("session.canGoBack()", "canGoBack").replace("session.canGoForward()", "canGoForward")
+          p.write_text(s)
+          PY
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
