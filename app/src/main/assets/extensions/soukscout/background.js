@@ -530,7 +530,14 @@ async function handle(msg, sender) {
     case 'download': {
       if (!/^https:\/\//.test(msg.url || '')) return { ok: false, error: 'bad url' };
       const filename = String(msg.filename || 'soukscout/creative').replace(/[^\w\u0600-\u06ff/.-]+/g, '_');
-      await api.downloads.download({ url: msg.url, filename, conflictAction: 'uniquify' });
+      if (api.downloads && api.downloads.download) {
+        await api.downloads.download({ url: msg.url, filename, conflictAction: 'uniquify' });
+      } else if (api.tabs && api.tabs.create) {
+        // GeckoView does not expose the downloads API; open the creative URL so it can be saved from the browser.
+        await api.tabs.create({ url: msg.url, active: true });
+      } else {
+        return { ok: false, error: 'Downloads are not supported by this browser.' };
+      }
       return { ok: true };
     }
     case 'ai:quick': {
