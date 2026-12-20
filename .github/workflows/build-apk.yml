@@ -39,6 +39,23 @@ jobs:
           if old not in bg:
               raise SystemExit('Could not patch GeckoView download fallback')
           bg_path.write_text(bg.replace(old, new))
+          # GeckoView is hosted in one visible session and the app does not
+          # implement the tabs.onCreated/onNewSession flow. Open the dashboard
+          # by navigating the current tab instead of creating an unhandled tab.
+          bg = bg_path.read_text()
+          old_dash = "    case 'open:dashboard':\\n      await api.tabs.create({ url: api.runtime.getURL('dashboard/dashboard.html' + (msg.hash ? '#' + msg.hash : '')) });\\n      return { ok: true };"
+          new_dash = """    case 'open:dashboard': {
+                const dashboardUrl = api.runtime.getURL('dashboard/dashboard.html' + (msg.hash ? '#' + msg.hash : ''));
+                const active = await api.tabs.query({ active: true, currentWindow: true });
+                if (!active || !active[0] || active[0].id == null || !api.tabs.update) {
+                  throw new Error('Could not open the dashboard in this GeckoView session.');
+                }
+                await api.tabs.update(active[0].id, { url: dashboardUrl });
+                return { ok: true };
+              }"""
+          if old_dash not in bg:
+              raise SystemExit('Could not patch GeckoView dashboard navigation')
+          bg_path.write_text(bg.replace(old_dash, new_dash))
           PY
           test -f app/build.gradle
           test -f app/src/main/assets/extensions/soukscout/manifest.json
