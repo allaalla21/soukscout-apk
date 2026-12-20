@@ -36,7 +36,6 @@ jobs:
           PROJECT=/tmp/soukscout-project/SoukScoutAndroid-build
           test -d "$PROJECT"
 
-          # Align the project with GeckoView 162's Android API and AGP requirements.
           sed -i 's/164.0.20261219085230/162.0.20261214154921/g' "$PROJECT/app/build.gradle"
           sed -i 's/compileSdk 35/compileSdk 37/g' "$PROJECT/app/build.gradle"
           sed -i "s/com.android.application' version '8.9.1/com.android.application' version '9.1.0/g" "$PROJECT/build.gradle"
@@ -72,7 +71,8 @@ jobs:
           set +o pipefail
           yes | sdkmanager --licenses
           set -o pipefail
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          # Android API 37 is a preview package in this SDK repository.
+          sdkmanager --channel=3 "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
