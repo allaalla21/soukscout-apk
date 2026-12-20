@@ -30,17 +30,15 @@ jobs:
           unzip -q SoukScoutAndroid-build-ready.zip -d /tmp/soukscout-project
           test -d /tmp/soukscout-project/SoukScoutAndroid-build
 
-          # Keep the extracted project outside the checkout while syncing.
-          cp -a /tmp/soukscout-project/SoukScoutAndroid-build/. /tmp/soukscout-project/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git fetch origin "$GITHUB_REF_NAME"
           git rebase "origin/$GITHUB_REF_NAME"
 
-          # Copy only after the checkout is clean and up to date.
           cp -a /tmp/soukscout-project/SoukScoutAndroid-build/. .
-          git add -A
+          # Stage Android source only. Workflow files are maintained through the
+          # GitHub integration because GITHUB_TOKEN lacks the workflow scope.
+          git add app build.gradle gradle.properties settings.gradle
           if ! git diff --cached --quiet; then
             git commit -m "Add extracted SoukScout Android project"
             git push origin "HEAD:$GITHUB_REF_NAME"
