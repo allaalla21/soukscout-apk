@@ -16,6 +16,23 @@ jobs:
         run: |
           unzip -q SoukScoutAndroid-build-ready.zip -d extracted
           cp -R extracted/SoukScoutAndroid-build/. .
+          # GeckoView does not implement the WebExtension downloads permission/API.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('app/src/main/assets/extensions/soukscout')
+          manifest_path = root / 'manifest.json'
+          manifest = json.loads(manifest_path.read_text())
+          manifest['permissions'] = [p for p in manifest.get('permissions', []) if p != 'downloads']
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\\n')
+          bg_path = root / 'background.js'
+          bg = bg_path.read_text()
+          old = "      await api.downloads.download({ url: msg.url, filename, conflictAction: 'uniquify' });\\n      return { ok: true };"
+          new = "      if (api.downloads && api.downloads.download) {\\n        await api.downloads.download({ url: msg.url, filename, conflictAction: 'uniquify' });\\n      } else if (api.tabs && api.tabs.create) {\\n        await api.tabs.create({ url: msg.url, active: true });\\n      } else {\\n        return { ok: false, error: 'Downloads are not supported by this browser.' };\\n      }\\n      return { ok: true };"
+          if old not in bg:
+              raise SystemExit('Could not patch GeckoView download fallback')
+          bg_path.write_text(bg.replace(old, new))
+          PY
           test -f app/build.gradle
           test -f app/src/main/assets/extensions/soukscout/manifest.json
           sed -i 's/164.0.20261219085230/141.0.20250806102122/g' app/build.gradle
