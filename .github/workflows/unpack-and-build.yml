@@ -21,7 +21,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
-      - name: Extract Android project into repository root
+      - name: Extract Android project, sync Git, and commit
         shell: bash
         run: |
           set -euo pipefail
@@ -29,16 +29,25 @@ jobs:
           mkdir -p /tmp/soukscout-project
           unzip -q SoukScoutAndroid-build-ready.zip -d /tmp/soukscout-project
           test -d /tmp/soukscout-project/SoukScoutAndroid-build
-          cp -a /tmp/soukscout-project/SoukScoutAndroid-build/. .
+
+          # Keep the extracted project outside the checkout while syncing.
+          cp -a /tmp/soukscout-project/SoukScoutAndroid-build/. /tmp/soukscout-project/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git fetch origin "$GITHUB_REF_NAME"
           git rebase "origin/$GITHUB_REF_NAME"
+
+          # Copy only after the checkout is clean and up to date.
+          cp -a /tmp/soukscout-project/SoukScoutAndroid-build/. .
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Add extracted SoukScout Android project"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
+
+          test -f app/build.gradle
+          test -f app/src/main/assets/extensions/soukscout/manifest.json
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
